@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tarjeta Navideña</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Box sizing to prevent overflow from padding/width */
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #570000, #570000, #640000);
+    overflow-x: hidden;
+    font-family: 'Playfair Display', 'Segoe UI', serif;
+  }
+
+  /* Fondo con partículas */
+  #particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: -1;
+  }
+
+  /* Tarjeta estilo cristal */
+  .card {
+    width: clamp(280px, 90%, 420px);
+    max-width: 420px;
+    padding: 30px;
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 8px 25px rgba(255, 255, 255, 0.25);
+    text-align: center;
+    animation: fadeIn 1.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-size: 2.4rem;
+    color: #ffd700;
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    font-family: 'Great Vibes', cursive;
+    letter-spacing: 1px;
+  }
+
+  p {
+    color: #ffeded;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    text-shadow: 0 0 6px rgba(255,255,255,0.4);
+    font-family: 'Playfair Display', serif;
+  }
+
+  .santa {
+    width: 150px;
+    margin: 20px auto 0 auto;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+    animation: floatSanta 4s ease-in-out infinite;
+  }
+
+  
+
+  @keyframes floatSanta {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 420px) {
+    .card {
+      padding: 18px;
+      border-radius: 18px;
+    }
+    h1 { font-size: 1.9rem; }
+    p { font-size: 1rem; }
+    .santa { width: 130px; }
+  }
+
+  /* Larger screens: bigger title */
+  @media (min-width: 900px) {
+    h1 { font-size: 3.5rem; }
+  }
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="card">
+  <h1>¡Feliz Navidad!</h1>
+  <p>Que esta Navidad ilumine tu vida con paz, alegría y momentos inolvidables. Que cada día venga cargado de nuevas oportunidades y sueños por alcanzar.</p>
+  <img class="santa" src="https://i.pinimg.com/1200x/3d/f3/36/3df336aa0b28a0201d8fa4e2c4028c6c.jpg" alt="Santa Claus" />
+</div>
+
+<script>
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const particles = [];
+  const total = 120;
+
+  for (let i = 0; i < total; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2 + 1,
+      dx: (Math.random() - 0.5) * 0.2,
+      dy: (Math.random() * 0.4) + 0.1,
+    });
+  }
+
+  /* --- Reindeer (renos) animation --- */
+  const reindeerImg = new Image();
+  reindeerImg.src = 'reno.png';
+  const reindeers = [];
+
+  function initReindeers() {
+    reindeers.length = 0;
+    const count = Math.max(3, Math.floor(window.innerWidth / 250));
+    for (let i = 0; i < count; i++) {
+      const scale = 0.6 + Math.random() * 0.8; // scale factor
+      reindeers.push({
+        x: canvas.width + Math.random() * 400, // start off-screen right
+        y: 40 + Math.random() * (canvas.height * 0.5),
+        speed: 0.6 + Math.random() * 0.8, // moving left (we'll subtract)
+        scale,
+        sway: Math.random() * Math.PI * 2,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  reindeerImg.onload = () => initReindeers();
+  // If image is cached and already loaded
+  if (reindeerImg.complete) initReindeers();
+
+  window.addEventListener('resize', () => {
+    // keep reindeers adapted to new size
+    initReindeers();
+  });
+
+
+
+  function animate(time) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw reindeers first (behind particles)
+    if (reindeers.length && reindeerImg.complete) {
+      reindeers.forEach(r => {
+        const w = 160 * r.scale;
+        const h = 60 * r.scale;
+        // bobbing effect
+        const bob = Math.sin((time / 800) + r.phase) * 8 * r.scale;
+        ctx.save();
+        ctx.globalAlpha = 0.95;
+        ctx.translate(r.x, r.y + bob);
+        // draw with center aligned
+        ctx.drawImage(reindeerImg, -w / 2, -h / 2, w, h);
+        ctx.restore();
+
+        r.x -= r.speed;
+        r.sway += 0.01;
+        // small vertical sway
+        r.y += Math.sin(r.sway) * 0.15;
+        if (r.x + w < 0) {
+          // reset to right
+          r.x = canvas.width + Math.random() * 400;
+          r.y = 40 + Math.random() * (canvas.height * 0.5);
+          r.speed = 0.6 + Math.random() * 0.8;
+        }
+      });
+    }
+
+    // Draw particles on top
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fill();
+
+      p.x += p.dx;
+      p.y += p.dy;
+
+      if (p.y > canvas.height) p.y = -5;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.x < 0) p.x = canvas.width;
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+</script>
+
+</body>
+</html>
